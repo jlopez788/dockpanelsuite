@@ -124,21 +124,40 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         protected override void OnActivated(EventArgs e)
         {
-            DockPanel.FloatWindows.BringWindowToFront(this);
+            if (DockPanel != null)
+                DockPanel.FloatWindows.BringWindowToFront(this);
             base.OnActivated (e);
             // Propagate the Activated event to the visible panes content objects
-            foreach (DockPane pane in VisibleNestedPanes)
-                foreach (IDockContent content in pane.Contents)
+            var panes = new DockPane[VisibleNestedPanes.Count];
+            VisibleNestedPanes.CopyTo(panes, 0);
+            foreach (DockPane pane in panes)
+            {
+                if (pane.IsDisposed)
+                    continue;
+
+                var contents = new IDockContent[pane.Contents.Count];
+                pane.Contents.CopyTo(contents, 0);
+                foreach (IDockContent content in contents)
                     content.OnActivated(e);
+            }
         }
 
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
             // Propagate the Deactivate event to the visible panes content objects
-            foreach (DockPane pane in VisibleNestedPanes)
-                foreach (IDockContent content in pane.Contents)
+            var panes = new DockPane[VisibleNestedPanes.Count];
+            VisibleNestedPanes.CopyTo(panes, 0);
+            foreach (DockPane pane in panes)
+            {
+                if (pane.IsDisposed)
+                    continue;
+
+                var contents = new IDockContent[pane.Contents.Count];
+                pane.Contents.CopyTo(contents, 0);
+                foreach (IDockContent content in contents)
                     content.OnDeactivate(e);
+            }
         }
 
         protected override void OnLayout(LayoutEventArgs levent)
@@ -259,7 +278,9 @@ namespace WeifenLuo.WinFormsUI.Docking
                         DockPanel.SuspendLayout(true);
 
                         // Restore to panel
-                        foreach (DockPane pane in NestedPanes)
+                        var panes = new DockPane[NestedPanes.Count];
+                        NestedPanes.CopyTo(panes, 0);
+                        foreach (DockPane pane in panes)
                         {
                             if (pane.DockState != DockState.Float)
                                 continue;

@@ -470,6 +470,9 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             private void TestDrop()
             {
+                if (DragSource == null || Outline == null || Indicator == null)
+                    return;
+
                 Outline.FlagTestDrop = false;
 
                 Indicator.FullPanelEdge = ((Control.ModifierKeys & Keys.Shift) != 0);

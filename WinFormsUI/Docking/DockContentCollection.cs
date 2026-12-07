@@ -88,12 +88,7 @@ namespace WeifenLuo.WinFormsUI.Docking
         public new int IndexOf(IDockContent content)
         {
             if (DockPane == null)
-            {
-                if (!Contains(content))
-                    return -1;
-                else
-                    return Items.IndexOf(content);
-            }
+                return Items.IndexOf(content);
             else
                 return GetIndexOfVisibleContents(content);
         }
