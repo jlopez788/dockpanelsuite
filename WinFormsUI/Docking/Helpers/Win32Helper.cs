@@ -22,8 +22,18 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         internal static uint HitTestCaption(Control control)
         {
-            var captionRectangle = new Rectangle(0, 0, control.Width, control.ClientRectangle.Top - control.PointToClient(control.Location).X);
-            return captionRectangle.Contains(Control.MousePosition) ? (uint)2 : 0;
+            return HitTestCaption(control, Control.MousePosition);
+        }
+
+        internal static uint HitTestCaption(Control control, Point screenPoint)
+        {
+            var clientOrigin = control.PointToScreen(Point.Empty);
+            var captionHeight = clientOrigin.Y - control.Top;
+            if (captionHeight <= 0)
+                return 0;
+
+            var captionRectangle = new Rectangle(control.Left, control.Top, control.Width, captionHeight);
+            return captionRectangle.Contains(screenPoint) ? (uint)2 : 0;
         }
     }
 }

@@ -139,20 +139,30 @@ namespace WeifenLuo.WinFormsUI.Docking
                     m_isDisposing = true;
                 }
 
+                bool wasAutoHide = DockHelper.IsDockStateAutoHide(m_dockState);
+                DockPanel dockPanel = DockPanel;
                 m_dockState = DockState.Unknown;
 
                 if (NestedPanesContainer != null)
                     NestedPanesContainer.NestedPanes.Remove(this);
 
-                if (DockPanel != null)
+                if (dockPanel != null)
                 {
-                    DockPanel.RemovePane(this);
+                    dockPanel.RemovePane(this);
                     m_dockPanel = null;
                 }
 
                 Splitter.Dispose();
                 if (m_autoHidePane != null)
                     m_autoHidePane.Dispose();
+
+                if (wasAutoHide && dockPanel != null && !dockPanel.IsDisposed && !dockPanel.Disposing)
+                {
+                    if (dockPanel.ActiveAutoHideContent != null && dockPanel.ActiveAutoHideContent.DockHandler.Pane == this)
+                        dockPanel.ActiveAutoHideContent = null;
+                    dockPanel.RefreshAutoHideStrip();
+                    dockPanel.PerformLayout();
+                }
             }
             base.Dispose(disposing);
         }

@@ -1139,7 +1139,10 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             Color activeColor = DockPane.DockPanel.Theme.ColorPalette.TabSelectedActive.Background;
             Color lostFocusColor = DockPane.DockPanel.Theme.ColorPalette.TabSelectedInactive.Background;
-            Color inactiveColor = DockPane.DockPanel.Theme.ColorPalette.MainWindowActive.Background;
+            Color tabUnselectedBackground = DockPane.DockPanel.Theme.ColorPalette.TabUnselected.Background;
+            Color inactiveColor = !tabUnselectedBackground.IsEmpty && tabUnselectedBackground != Color.Transparent
+                ? tabUnselectedBackground
+                : DockPane.DockPanel.Theme.ColorPalette.MainWindowActive.Background;
             Color mouseHoverColor = DockPane.DockPanel.Theme.ColorPalette.TabUnselectedHovered.Background;
 
             Color activeText = DockPane.DockPanel.Theme.ColorPalette.TabSelectedActive.Text;

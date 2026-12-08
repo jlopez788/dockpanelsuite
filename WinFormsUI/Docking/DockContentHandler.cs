@@ -1203,36 +1203,35 @@ namespace WeifenLuo.WinFormsUI.Docking
             if (dockStyle == DockStyle.Fill)
             {
                 bool samePane = (Pane == pane);
+                IDockContent targetContent = (contentIndex >= 0 && contentIndex < pane.DisplayingContents.Count)
+                    ? pane.DisplayingContents[contentIndex]
+                    : null;
+
                 if (!samePane)
                     Pane = pane;
 
-                int visiblePanes = 0;
-                int convertedIndex = 0;
-                while (visiblePanes <= contentIndex && convertedIndex < Pane.Contents.Count)
+                if (targetContent == null)
                 {
-                    DockContent window = Pane.Contents[convertedIndex] as DockContent;
-                    if (window != null && !window.IsHidden)
-                        ++visiblePanes;
-
-                    ++convertedIndex;
+                    pane.SetContentIndex(Content, -1);
                 }
-
-                contentIndex = Math.Min(Math.Max(0, convertedIndex - 1), Pane.Contents.Count - 1);
-
-                if (contentIndex == -1 || !samePane)
-                    pane.SetContentIndex(Content, contentIndex);
                 else
                 {
                     DockContentCollection contents = pane.Contents;
-                    int oldIndex = contents.IndexOf(Content);
-                    int newIndex = contentIndex;
-                    if (oldIndex < newIndex)
+                    int targetIndex = contents.IndexOf(targetContent);
+                    if (targetIndex == -1 || !samePane)
+                        pane.SetContentIndex(Content, targetIndex);
+                    else
                     {
-                        newIndex += 1;
-                        if (newIndex > contents.Count - 1)
-                            newIndex = -1;
+                        int oldIndex = contents.IndexOf(Content);
+                        int newIndex = targetIndex;
+                        if (oldIndex < newIndex)
+                        {
+                            newIndex += 1;
+                            if (newIndex > contents.Count - 1)
+                                newIndex = -1;
+                        }
+                        pane.SetContentIndex(Content, newIndex);
                     }
-                    pane.SetContentIndex(Content, newIndex);
                 }
             }
             else

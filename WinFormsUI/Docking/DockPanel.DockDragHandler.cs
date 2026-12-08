@@ -248,6 +248,18 @@ namespace WeifenLuo.WinFormsUI.Docking
                     }
 
                     Region region = new Region(Rectangle.Empty);
+                    if (!DockPanel.Visible)
+                    {
+                        PanelLeft.Visible = false;
+                        PanelRight.Visible = false;
+                        PanelTop.Visible = false;
+                        PanelBottom.Visible = false;
+                        PanelFill.Visible = false;
+                        PaneDiamond.Visible = false;
+                        Region = region;
+                        return;
+                    }
+
                     Rectangle rectDockArea = FullPanelEdge ? DockPanel.DockArea : DockPanel.DocumentWindowBounds;
 
                     rectDockArea = RectangleToClient(DockPanel.RectangleToScreen(rectDockArea));
@@ -326,7 +338,7 @@ namespace WeifenLuo.WinFormsUI.Docking
 
                 private bool ShouldPanelIndicatorVisible(DockState dockState)
                 {
-                    if (!Visible)
+                    if (!Visible || !DockPanel.Visible)
                         return false;
 
                     if (DockPanel.DockWindows[dockState].Visible)
@@ -337,6 +349,9 @@ namespace WeifenLuo.WinFormsUI.Docking
 
                 private bool ShouldPaneDiamondVisible()
                 {
+                    if (!DockPanel.Visible)
+                        return false;
+
                     if (DockPane == null)
                         return false;
 
