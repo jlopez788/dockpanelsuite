@@ -204,6 +204,12 @@ namespace WeifenLuo.WinFormsUI.Docking
                 if (handler.Form.ContainsFocus)
                     return;
 
+                if (handler.Form.ActiveControl != null && handler.Form.ActiveControl.CanFocus)
+                {
+                    if (handler.Form.ActiveControl.Focus())
+                        return;
+                }
+
                 if (handler.Form.SelectNextControl(handler.Form.ActiveControl, true, true, true, true))
                     return;
 

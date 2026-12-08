@@ -179,10 +179,13 @@ namespace WeifenLuo.WinFormsUI.Docking
 
                 IDockContent oldValue = m_activeContent;
 
-                if (DockPanel.ActiveAutoHideContent == oldValue)
+                if (DockPanel != null && !DockPanel.IsDisposed && DockPanel.ActiveAutoHideContent == oldValue)
                     DockPanel.ActiveAutoHideContent = null;
 
                 m_activeContent = value;
+
+                if (DockPanel == null || DockPanel.IsDisposed)
+                    return;
 
                 if (DockPanel.DocumentStyle == DocumentStyle.DockingMdi && DockState == DockState.Document)
                 {
@@ -711,7 +714,10 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-            Parent = value;
+            using (ControlStatePreserver.Capture(this))
+            {
+                Parent = value;
+            }
 
             //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             // Workaround of .Net Framework bug:
@@ -744,27 +750,39 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         internal void ValidateActiveContent()
         {
+            if (IsDisposed || DockPanel == null || DockPanel.IsDisposed)
+            {
+                m_activeContent = null;
+                return;
+            }
+
+            if (DisplayingContents.Count == 0)
+            {
+                ActiveContent = null;
+                return;
+            }
+
             if (ActiveContent == null)
             {
-                if (DisplayingContents.Count != 0)
-                    ActiveContent = DisplayingContents[0];
+                ActiveContent = DisplayingContents[0];
                 return;
             }
 
             if (DisplayingContents.IndexOf(ActiveContent) >= 0)
                 return;
 
+            int activeIndex = Contents.IndexOf(ActiveContent);
             IDockContent prevVisible = null;
-            for (int i = Contents.IndexOf(ActiveContent) - 1; i >= 0; i--)
-                if (Contents[i].DockHandler.DockState == DockState)
+            for (int i = activeIndex - 1; i >= 0; i--)
+                if (DisplayingContents.Contains(Contents[i]))
                 {
                     prevVisible = Contents[i];
                     break;
                 }
 
             IDockContent nextVisible = null;
-            for (int i = Contents.IndexOf(ActiveContent) + 1; i < Contents.Count; i++)
-                if (Contents[i].DockHandler.DockState == DockState)
+            for (int i = activeIndex + 1; i < Contents.Count; i++)
+                if (DisplayingContents.Contains(Contents[i]))
                 {
                     nextVisible = Contents[i];
                     break;
@@ -775,7 +793,7 @@ namespace WeifenLuo.WinFormsUI.Docking
             else if (nextVisible != null)
                 ActiveContent = nextVisible;
             else
-                ActiveContent = null;
+                ActiveContent = DisplayingContents[0];
         }
 
         private static readonly object DockStateChangedEvent = new object();

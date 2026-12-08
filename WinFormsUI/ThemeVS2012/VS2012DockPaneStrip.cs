@@ -1355,14 +1355,7 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         private void WindowList_Click(object sender, EventArgs e)
         {
-            SelectMenu.Items.Clear();
-            foreach (TabVS2012 tab in Tabs)
-            {
-                IDockContent content = tab.Content;
-                ToolStripItem item = SelectMenu.Items.Add(content.DockHandler.TabText, content.DockHandler.Icon.ToBitmap());
-                item.Tag = tab.Content;
-                item.Click += new EventHandler(ContextMenuItem_Click);
-            }
+            PopulateSelectMenu(SelectMenu, new EventHandler(ContextMenuItem_Click));
 
             var workingArea = Screen.GetWorkingArea(ButtonWindowList.PointToScreen(new Point(ButtonWindowList.Width / 2, ButtonWindowList.Height / 2)));
             var menu = new Rectangle(ButtonWindowList.PointToScreen(new Point(0, ButtonWindowList.Location.Y + ButtonWindowList.Height)), SelectMenu.Size);
@@ -1392,12 +1385,7 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         private void ContextMenuItem_Click(object sender, EventArgs e)
         {
-            ToolStripMenuItem item = sender as ToolStripMenuItem;
-            if (item != null)
-            {
-                IDockContent content = (IDockContent)item.Tag;
-                DockPane.ActiveContent = content;
-            }
+            ActivateFromWindowList(sender);
         }
 
         private void SetInertButtons()

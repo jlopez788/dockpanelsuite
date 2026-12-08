@@ -49,6 +49,7 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             m_dockPanel = dockPanel;
             Owner = DockPanel.FindForm();
+            SyncTopMostWithOwner(DockPanel.IsHostEnabledForTopMost && DockPanel.IsFormTopMost(Owner));
             DockPanel.AddFloatWindow(this);
             if (pane != null)
                 pane.FloatWindow = this;
@@ -110,6 +111,19 @@ namespace WeifenLuo.WinFormsUI.Docking
         public bool IsFloat
         {
             get	{	return DockState == DockState.Float;	}
+        }
+
+        internal void SyncTopMostWithOwner(bool targetTopMost)
+        {
+            if (IsDisposed || DockPanel == null || DockPanel.IsDisposed)
+                return;
+
+            Form hostForm = DockPanel.FindForm();
+            if (hostForm != null && !hostForm.IsDisposed && Owner != hostForm)
+                Owner = hostForm;
+
+            if (TopMost != targetTopMost)
+                TopMost = targetTopMost;
         }
 
         internal bool IsDockStateValid(DockState dockState)

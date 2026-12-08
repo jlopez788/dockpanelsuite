@@ -602,7 +602,7 @@ namespace WeifenLuo.WinFormsUI.Docking
                     content.DockHandler.DockPanel = dockPanel;
                     content.DockHandler.AutoHidePortion = contents[i].AutoHidePortion;
                     content.DockHandler.IsHidden = true;
-                    content.DockHandler.IsFloat = contents[i].IsFloat;
+                    content.DockHandler.SetIsFloatForDeserialization(contents[i].IsFloat);
                 }
 
                 // Create panes
@@ -715,7 +715,18 @@ namespace WeifenLuo.WinFormsUI.Docking
                 }
 
                 for (int i = 0; i < panes.Length; i++)
-                    dockPanel.Panes[i].ActiveContent = panes[i].IndexActiveContent == -1 ? null : dockPanel.Contents[panes[i].IndexActiveContent];
+                {
+                    DockPane pane = dockPanel.Panes[i];
+                    int indexActive = panes[i].IndexActiveContent;
+                    IDockContent candidate = (indexActive >= 0 && indexActive < dockPanel.Contents.Count)
+                        ? dockPanel.Contents[indexActive]
+                        : null;
+
+                    if (candidate != null && pane.DisplayingContents.Contains(candidate))
+                        pane.ActiveContent = candidate;
+                    else
+                        pane.ValidateActiveContent();
+                }
 
                 if (dockPanelStruct.IndexActiveDocumentPane >= 0 && dockPanel.Panes.Count > dockPanelStruct.IndexActiveDocumentPane)
                     dockPanel.Panes[dockPanelStruct.IndexActiveDocumentPane].Activate();

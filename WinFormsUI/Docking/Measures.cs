@@ -1,3 +1,5 @@
+using System.Windows.Forms;
+
 namespace WeifenLuo.WinFormsUI.Docking
 {
     public class Measures
@@ -6,6 +8,11 @@ namespace WeifenLuo.WinFormsUI.Docking
         public int AutoHideSplitterSize = 4;
         public int AutoHideTabLineWidth = 6;
         public int DockPadding { get; set; }
+        public Padding? DockPaddingEdges { get; set; }
+        public int DocumentTabGapTop { get; set; }
+        public int DocumentTabGapLeft { get; set; }
+        public int DocumentTabGapRight { get; set; }
+        public Padding ToolWindowTabStripPadding { get; set; } = Padding.Empty;
     }
 
     internal static class MeasurePane

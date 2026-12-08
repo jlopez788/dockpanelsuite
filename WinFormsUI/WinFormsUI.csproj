@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <PackageId>DockPanelSuite</PackageId>
-    <PackageVersion>3.1.1</PackageVersion>
-    <FileVersion>3.1.1.0</FileVersion>
+    <PackageVersion>3.2.0</PackageVersion>
+    <FileVersion>3.2.0.0</FileVersion>
     <Authors>Weifen Luo and other contributors</Authors>
     <Description>The docking library for .Net Windows Forms development which mimics Visual Studio .Net.</Description>
     <Copyright>(C) 2007-2020 Weifen Luo and other contributors</Copyright>
@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <Compile Include="Docking\Configuration\PatchSection.cs" />
+    <Compile Include="Docking\ControlStatePreserver.cs" />
     <Compile Include="Docking\DefaultTheme.cs" />
     <Compile Include="Docking\DockPanel.SplitterDragHandler.cs">
       <SubType>Component</SubType>
@@ -46,6 +47,12 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Docking\DockPanel.MdiClientController.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Docking\DockPanel.MdiWindowListManager.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Docking\DockPanel.TopMostWatcher.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Docking\AutoHideStripBase.cs">

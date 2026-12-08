@@ -350,6 +350,17 @@ namespace WeifenLuo.WinFormsUI.Docking
                 m_tabText = value;
                 if (Pane != null)
                     Pane.RefreshChanges();
+                if (DockPanel != null)
+                    DockPanel.RefreshMdiWindowList();
+                else if (Form != null && Form.MdiParent != null)
+                {
+                    foreach (Control control in Form.MdiParent.Controls)
+                    {
+                        DockPanel panel = control as DockPanel;
+                        if (panel != null)
+                            panel.RefreshMdiWindowList();
+                    }
+                }
             }
         }
 
@@ -371,6 +382,11 @@ namespace WeifenLuo.WinFormsUI.Docking
         }
 
         private bool m_isFloat = false;
+        internal void SetIsFloatForDeserialization(bool value)
+        {
+            m_isFloat = value;
+        }
+
         public bool IsFloat
         {
             get
@@ -588,7 +604,9 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             SetPaneAndVisible(Pane);
 
-            if (oldPane != null && !oldPane.IsDisposed && oldDockState == oldPane.DockState)
+            if (oldPane != null && !oldPane.IsDisposed &&
+                (oldDockState == oldPane.DockState ||
+                 (oldPane.ActiveContent == Content && !oldPane.DisplayingContents.Contains(Content))))
                 RefreshDockPane(oldPane);
 
             if (Pane != null && DockState == Pane.DockState)
@@ -873,7 +891,10 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             var parentChanged = value != Form.Parent;
-            Form.Parent = value;
+            using (ControlStatePreserver.Capture(Form))
+            {
+                Form.Parent = value;
+            }
             if (PatchController.EnableMainWindowFocusLostFix == true && parentChanged)
             {
                 Form.Focus();

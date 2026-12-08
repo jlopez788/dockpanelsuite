@@ -11,6 +11,7 @@ Write-Host "dotnet SDK found:"
 
 Write-Host "Cleaning previous NuGet packages."
 Remove-Item .\WinFormsUI\bin\Release\*.nupkg -ErrorAction SilentlyContinue
+Remove-Item .\WinFormsUI\bin\Release\*.snupkg -ErrorAction SilentlyContinue
 
 Write-Host "Compiling solution in Release configuration."
 & dotnet clean WinFormsUI.Docking.slnx -c Release

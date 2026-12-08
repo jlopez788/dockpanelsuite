@@ -68,6 +68,8 @@ namespace WeifenLuo.WinFormsUI.Docking
             LoadDockWindows();
 
             m_dummyContent = new DockContent();
+            m_mdiWindowListManager = new MdiWindowListManager(this);
+            m_topMostWatcher = new HostTopMostWatcher(this);
             ResumeLayout();
         }
 
@@ -165,6 +167,16 @@ namespace WeifenLuo.WinFormsUI.Docking
         {
             if (!m_disposed && disposing)
             {
+                if (m_topMostWatcher != null)
+                {
+                    m_topMostWatcher.Dispose();
+                    m_topMostWatcher = null;
+                }
+                if (m_mdiWindowListManager != null)
+                {
+                    m_mdiWindowListManager.Dispose();
+                    m_mdiWindowListManager = null;
+                }
                 m_focusManager.Dispose();
                 if (m_mdiClientController != null)
                 {
@@ -775,7 +787,18 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         private void CalculateDockPadding()
         {
-            DockPadding.All = Theme.Measures.DockPadding;
+            if (Theme.Measures.DockPaddingEdges.HasValue)
+            {
+                Padding edges = Theme.Measures.DockPaddingEdges.Value;
+                DockPadding.Left = edges.Left;
+                DockPadding.Right = edges.Right;
+                DockPadding.Top = edges.Top;
+                DockPadding.Bottom = edges.Bottom;
+            }
+            else
+            {
+                DockPadding.All = Theme.Measures.DockPadding;
+            }
             int standard = AutoHideStripControl.MeasureHeight();
             if (AutoHideStripControl.GetNumberOfPanes(DockState.DockLeftAutoHide) > 0)
                 DockPadding.Left = standard;
@@ -887,7 +910,13 @@ namespace WeifenLuo.WinFormsUI.Docking
         protected override void OnParentChanged(EventArgs e)
         {
             SetAutoHideWindowParent();
-            GetMdiClientController().ParentForm = (this.Parent as Form);
+            Form parentForm = this.Parent as Form;
+            GetMdiClientController().ParentForm = parentForm;
+            Form hostForm = parentForm ?? FindForm();
+            if (m_mdiWindowListManager != null)
+                m_mdiWindowListManager.AttachHostForm(hostForm);
+            if (m_topMostWatcher != null)
+                m_topMostWatcher.AttachHostForm(hostForm);
             base.OnParentChanged (e);
         }
 

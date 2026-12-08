@@ -408,6 +408,79 @@ namespace WeifenLuo.WinFormsUI.Docking
             }
         }
 
+        protected void PopulateSelectMenu(ContextMenuStrip selectMenu, EventHandler itemClickHandler)
+        {
+            if (selectMenu == null)
+                return;
+
+            foreach (ToolStripItem existing in selectMenu.Items)
+            {
+                if (existing.Image != null)
+                {
+                    Image oldImage = existing.Image;
+                    existing.Image = null;
+                    oldImage.Dispose();
+                }
+            }
+
+            selectMenu.Items.Clear();
+            foreach (Tab tab in Tabs)
+            {
+                IDockContent content = tab.Content;
+                Image iconImage = TryCreateIconBitmap(content.DockHandler.Icon);
+                ToolStripMenuItem item = new ToolStripMenuItem(content.DockHandler.TabText, iconImage);
+                item.Tag = content;
+                item.Checked = (DockPane.ActiveContent == content);
+                if (itemClickHandler != null)
+                    item.Click += itemClickHandler;
+                selectMenu.Items.Add(item);
+            }
+        }
+
+        protected void ActivateFromWindowList(object sender)
+        {
+            ToolStripMenuItem item = sender as ToolStripMenuItem;
+            if (item == null)
+                return;
+
+            IDockContent content = item.Tag as IDockContent;
+            if (content == null || content.DockHandler.Form.IsDisposed)
+                return;
+
+            if (DockPane.DisplayingContents.Contains(content))
+            {
+                DockPane.ActiveContent = content;
+                content.DockHandler.Activate();
+            }
+        }
+
+        internal static Bitmap TryCreateIconBitmap(Icon icon)
+        {
+            if (icon == null)
+                return null;
+
+            try
+            {
+                return icon.ToBitmap();
+            }
+            catch (Exception)
+            {
+                try
+                {
+                    Bitmap fallback = new Bitmap(16, 16);
+                    using (Graphics g = Graphics.FromImage(fallback))
+                    {
+                        g.DrawIcon(icon, new Rectangle(0, 0, 16, 16));
+                    }
+                    return fallback;
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
+        }
+
         protected abstract Rectangle GetTabBounds(Tab tab);
 
         internal static Rectangle ToScreen(Rectangle rectangle, Control parent)
